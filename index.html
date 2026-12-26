@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050b16" />
+  <title>Defence & Maritime Command Checklist 2026–27</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Defence Checklist" />
+  <style>
+    :root {
+      --bg: #050b16;
+      --bg-card: rgba(11, 22, 42, 0.88);
+      --bg-soft: rgba(15, 29, 54, 0.72);
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --navy: #38bdf8;
+      --air: #818cf8;
+      --army: #34d399;
+      --marine: #fbbf24;
+      --vault: #f472b6;
+      --danger: #fb7185;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: radial-gradient(circle at top right, #0c1d3a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 14px 12px calc(76px + env(safe-area-inset-bottom)); }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      position: sticky; top: 8px; z-index: 30; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-ico {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(16,185,129,0.22));
+      border: 1px solid rgba(56,189,248,0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: #7dd3fc; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn {
+      border: 1px solid var(--border); background: rgba(15, 31, 58, 0.9); color: #e2e8f0;
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-ghost:hover { background: rgba(30, 58, 102, 0.85); }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
+
+    /* Global Readiness Strip */
+    .summary-grid {
+      margin-top: 12px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 760px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+    }
+    .stat-card:hover { transform: translateY(-1px); }
+    .stat-card.active { border-width: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .stat-pct { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.18); margin-top: 7px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+
+    /* Force Tabs */
+    .tabs {
+      margin-top: 12px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap; flex-shrink: 0; border-radius: 999px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 700; border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(11, 22, 42, 0.85); color: #cbd5e1; cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active { color: #050b16; border-color: transparent; }
+
+    /* Force Info Banner */
+    .force-banner {
+      margin-top: 10px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .fb-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .fb-title { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+    .fb-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.25); color: #e2e8f0;
+    }
+    .portal-link {
+      text-decoration: none; font-size: 11.5px; font-weight: 700; padding: 6px 11px;
+      border-radius: 9px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45);
+      color: #7dd3fc; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .portal-link:hover { background: rgba(56,189,248,0.28); }
+
+    /* Filter & Search Bar */
+    .controls {
+      margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .search-box {
+      flex: 1; min-width: 190px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 12px; font-size: 12.5px; color: #fff; outline: none;
+    }
+    .search-box:focus { border-color: #38bdf8; }
+    .pill-group { display: flex; gap: 4px; }
+    .pill {
+      padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid rgba(148,163,184,0.25); background: var(--bg-card); color: #cbd5e1; cursor: pointer;
+    }
+    .pill.active { background: #38bdf8; color: #050b16; border-color: #38bdf8; }
+
+    /* Phase Groups & Task Cards */
+    .group-block { margin-top: 14px; }
+    .group-title {
+      font-size: 12.5px; font-weight: 800; color: #7dd3fc; letter-spacing: 0.02em;
+      margin: 0 0 8px 2px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .task-list { display: flex; flex-direction: column; gap: 7px; }
+    .task-card {
+      background: var(--bg-card); border: 1px solid rgba(148,163,184,0.2); border-radius: 13px;
+      padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    .task-card.done { opacity: 0.65; border-color: rgba(16,185,129,0.35); background: rgba(6, 36, 30, 0.45); }
+    .chk-btn {
+      width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      border: 2px solid #38bdf8; background: transparent; color: #050b16;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .task-card.done .chk-btn { background: #10b981; border-color: #10b981; color: #050b16; }
+    .task-main { flex: 1; min-width: 0; }
+    .task-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.35; }
+    .task-card.done .task-title { text-decoration: line-through; color: #94a3b8; }
+    .task-note { font-size: 11.8px; color: #cbd5e1; margin-top: 3px; line-height: 1.45; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.28);
+    }
+    .tag.paper { background: rgba(251,191,36,0.14); color: #fcd34d; border-color: rgba(251,191,36,0.3); }
+    .tag.exam { background: rgba(129,140,248,0.16); color: #c7d2fe; border-color: rgba(129,140,248,0.35); }
+    .tag.physical { background: rgba(52,211,153,0.15); color: #6ee7b7; border-color: rgba(52,211,153,0.35); }
+    .tag.urgent { background: rgba(244,63,94,0.18); color: #fda4af; border-color: rgba(251,113,133,0.4); }
+    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(15,23,42,0.75); color: #cbd5e1; cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: rgba(30,41,59,0.95); color: #fff; }
+    .icon-btn.del-armed { background: #e11d48; border-color: #fb7185; color: #fff; width: auto; padding: 0 7px; font-size: 10.5px; font-weight: 800; }
+
+    /* BMI & Physical Checker Widget (inside Vault tab) */
+    .bmi-box {
+      margin-top: 12px; background: var(--bg-card); border: 1px solid rgba(244,114,182,0.35);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .bmi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .bmi-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: rgba(5, 11, 22, 0.9); border: 1px solid rgba(148,163,184,0.3);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #fff; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #38bdf8; }
+    .bmi-result {
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(52,211,153,0.35); color: #a7f3d0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: #0b162a; border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: #fff; }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-foot {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .empty-state {
+      text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px;
+      background: var(--bg-soft); border: 1px dashed rgba(148,163,184,0.28); border-radius: 14px; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-ico">🎖️</div>
+        <div>
+          <h1>ডিফেন্স ও মেরিন কমান্ড চেকলিস্ট ২০২৬–২৭</h1>
+          <p id="overall-progress">সামগ্রিক প্রস্তুতি: ০% • ডেটা ফোনেই অফলাইনে সেভ হয়</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-add" class="btn btn-primary">＋ নতুন কাজ / কাগজ</button>
+        <button id="btn-reset" class="btn btn-ghost">↺ রিসেট</button>
+      </div>
+    </header>
+
+    <section id="summary-grid" class="summary-grid"></section>
+    <nav id="force-tabs" class="tabs"></nav>
+    <section id="force-banner" class="force-banner"></section>
+
+    <div class="controls">
+      <input id="search-input" class="search-box" type="text" placeholder="কাগজপত্র, তারিখ বা কাজ খুঁজুন..." />
+      <div class="pill-group">
+        <button data-filter="all" class="pill active">সব</button>
+        <button data-filter="pending" class="pill">বাকি</button>
+        <button data-filter="done" class="pill">সম্পন্ন</button>
+      </div>
+    </div>
+
+    <div id="bmi-mount"></div>
+    <main id="task-container"></main>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="item-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">নতুন কাজ / কাগজ যোগ করুন</h3>
+        <button id="btn-modal-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>বাহিনী / সেকশন</label>
+          <select id="f-force">
+            <option value="navy">⚓ নৌবাহিনী (Navy OC-2027B)</option>
+            <option value="air">✈️ বিমান বাহিনী (BAF 96 BAFA)</option>
+            <option value="army">🪖 সেনাবাহিনী (Army BMA LC)</option>
+            <option value="marine">🚢 মেরিন ক্যাডেট (DoS & MFA)</option>
+            <option value="vault">🗂️ কমন কাগজ ও ফিটনেস ভল্ট</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ধরন (গ্রুপ)</label>
+          <select id="f-group">
+            <option value="paper">📄 কাগজপত্র (Documents)</option>
+            <option value="apply">📝 আবেদন ও সময়সূচি</option>
+            <option value="exam">⚔️ পরীক্ষা ও ভাইভা প্রস্তুতি</option>
+            <option value="physical">🏃 শারীরিক, মেডিকেল ও পোশাক</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>কাজ বা কাগজের নাম *</label>
+          <input id="f-title" type="text" placeholder="যেমন: ওয়ার্ড অফিস থেকে নাগরিকত্ব সনদ সংগ্রহ" />
+        </div>
+        <div class="field">
+          <label>বিস্তারিত নোট / তারিখ (ঐচ্ছিক)</label>
+          <textarea id="f-note" rows="3" placeholder="যেমন: ৩ কপি সত্যায়িত ফটোকপি + মূল কপি ফাইলে রাখতে হবে"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-modal-cancel" class="btn btn-ghost">বাতিল</button>
+        <button id="btn-modal-save" class="btn btn-primary">সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FORCES = {
+      navy: {
+        id: 'navy', label: '⚓ নৌবাহিনী', short: 'Navy OC-2027B', color: '#38bdf8',
+        title: 'বাংলাদেশ নৌবাহিনী — অফিসার ক্যাডেট ২০২৭-বি (২য় গ্রুপ)',
+        sub: 'সংশোধিত বিশেষ বিজ্ঞপ্তি অনুযায়ী আবেদন, প্রাথমিক মেডিকেল-ভাইভা ও লিখিত পরীক্ষা',
+        portal: 'https://joinnavy.navy.mil.bd', portalLabel: 'joinnavy.navy.mil.bd',
+        chips: [
+          'স্ট্যাটাস (ডিসে ২০২৬): আবেদন চলছে • শেষ: ৭ জানু ২০২৭ (ফি ১,০০০৳)',
+          'প্রাথমিক: ১৯–২১, ২৫–২৮ জানু (ব্যাকআপ ৭–৮ ফেব্রু)',
+          'সংশোধিত লিখিত: ১২ ফেব্রুয়ারি ২০২৭',
+          'যোগ্যতা: বিজ্ঞান SSC/HSC একটি ৫.০০ + অন্যটি ≥৪.৫০ (গণিত+পদার্থ)',
+          'বয়স: ১৬.৫–২১ বছর (১ জুলাই ২০২৭)'
+        ]
+      },
+      air: {
+        id: 'air', label: '✈️ বিমান বাহিনী', short: 'BAF 96 BAFA', color: '#818cf8',
+        title: 'বাংলাদেশ বিমান বাহিনী — ৯৬ বিএএফএ কোর্স (অফিসার ক্যাডেট)',
+        sub: 'শাখা: GD(P), GD(N), Logistics / ATC / ADWC / Meteorology, Admin • সম্ভাব্য যোগদান ২৭ জুন ২০২৭',
+        portal: 'https://joinairforce.baf.mil.bd', portalLabel: 'joinairforce.baf.mil.bd',
+        chips: [
+          'স্ট্যাটাস (ডিসে ২০২৬): আবেদন চলছে • শেষ: ৬ এপ্রিল ২০২৭',
+          'কেন্দ্র: পুরাতন বিমানবন্দর, তেজগাঁও (সকাল ৮:০০)',
+          'পরীক্ষার তারিখ নিজে বাছাই করা যায় (মার্চ টার্গেট নিরাপদ)',
+          'যোগ্যতা (GD/Tech): SSC ও HSC বিজ্ঞান ≥৪.৫০ + পদার্থ ও গণিতে A',
+          'বয়স: ১৬.৫–২২ বছর (২৭ জুন ২০২৭) • উচ্চতা ≥৬৪"'
+        ]
+      },
+      army: {
+        id: 'army', label: '🪖 সেনাবাহিনী', short: 'Army BMA LC', color: '#34d399',
+        title: 'বাংলাদেশ সেনাবাহিনী — ৯৯তম বিএমএ দীর্ঘমেয়াদী কোর্স (আসন্ন)',
+        sub: 'ডিসেম্বর ২০২৬ স্ট্যাটাস: ৯৮তম বিএমএ আবেদন বন্ধ (৭ নভে ২০২৬) • পরবর্তী ৯৯তম বিএমএ লং কোর্সের জন্য প্রস্তুতি',
+        portal: 'https://join.army.mil.bd', portalLabel: 'join.army.mil.bd',
+        chips: [
+          '৯৮তম বিএমএ বন্ধ (৭ নভে ২০২৬) • ৯৯তম বিএমএ আসন্ন (জানু–ফেব্রু ২০২৭)',
+          'সর্বশেষ বিএমএ আবেদন ফি: ২,০০০৳ (সৈনিক সার্কুলার আলাদা)',
+          'লিখিত (১০০ নম্বর, ২ ঘণ্টা): ইংরেজি ৩০ + গণিত ৩০ + বাংলা ২০ + GK ২০',
+          'ক্যালকুলেটর নিষিদ্ধ — হাতে দ্রুত হিসাবের অনুশীলন জরুরি',
+          'ধাপ: প্রাথমিক মেডিকেল ও ভাইভা → লিখিত → ISSB (ঢাকা সেনানিবাস)'
+        ]
+      },
+      marine: {
+        id: 'marine', label: '🚢 মেরিন ক্যাডেট', short: 'DoS & MFA 47th', color: '#fbbf24',
+        title: 'মেরিন ক্যাডেট (৫টি সরকারি মেরিন একাডেমি — DoS) ও MFA ৪৭তম ব্যাচ',
+        sub: 'নৌপরিবহন অধিদপ্তর (DoS) ও মেরিন ফিশারিজ একাডেমি (চট্টগ্রাম)',
+        portal: 'https://doscadet.solutionart.net', portalLabel: 'doscadet.solutionart.net',
+        chips: [
+          'স্ট্যাটাস (ডিসে ২০২৬): DoS বর্ধিত শেষ তারিখ ১৭ জানু ২০২৭ (পরীক্ষা TBA)',
+          'MFA ৪৭তম ব্যাচ আবেদন শেষ: ৭ জানুয়ারি ২০২৭',
+          'লিখিত: পদার্থ, রসায়ন, গণিত, ইংরেজি ও ২৫ নম্বর GK',
+          'ক্যালকুলেটর সীমা: সর্বোচ্চ fx-100 সিরিজ (নন-প্রোগ্রামেবল)',
+          'শারীরিক: ৪০০ মি. দৌড়, রোপ ক্লাইম্বিং ও সাঁতার'
+        ]
+      },
+      vault: {
+        id: 'vault', label: '🗂️ কমন ভল্ট ও ফিটনেস', short: 'সব বাহিনীর কমন', color: '#f472b6',
+        title: 'সকল বাহিনীর কমন কাগজপত্র, গ্রুমিং ও শারীরিক ফিটনেস ভল্ট',
+        sub: 'একবার গুছিয়ে নিলেই নৌ, বিমান, সেনা ও মেরিন—সব বোর্ডে ব্যবহার করতে পারবেন',
+        portal: 'https://www.issb-bd.org', portalLabel: 'issb-bd.org (ISSB)',
+        chips: [
+          '১টি মাস্টার ডকুমেন্ট ফোল্ডার = ৪টি বাহিনীর বোর্ড কভার',
+          'অফিশিয়াল সব কাগজের মূল কপি + সত্যায়িত ফটোকপি আলাদা পকেটে রাখুন',
+          'নিচে উচ্চতা-ওজন দিয়ে তাৎক্ষণিক BMI যাচাই করুন'
+        ]
+      }
+    };
+
+    const GROUP_LABELS = {
+      apply: '📝 আবেদন ও সময়সূচি',
+      paper: '📄 প্রয়োজনীয় কাগজপত্র (Documents)',
+      physical: '🏃 শারীরিক, মেডিকেল ও পোশাক',
+      exam: '⚔️ পরীক্ষা, ভাইভা ও ISSB প্রস্তুতি'
+    };
+
+    const DEFAULT_ITEMS = [
+      // ================= NAVY =================
+      { id: 'nv_1', force: 'navy', group: 'apply', title: 'অনলাইন আবেদন ও ১,০০০৳ ফি পরিশোধ (শেষ: ৭ জানু ২০২৭)', note: 'joinnavy.navy.mil.bd-এ ৩–৫ জানুয়ারির মধ্যে আবেদন শেষ করুন। প্রাথমিক তারিখ বাছাইয়ের সুযোগ থাকলে ২১ জানুয়ারি (বিকল্প ২০ জানু) লক্ষ্য রাখুন।', urgent: true },
+      { id: 'nv_2', force: 'navy', group: 'paper', title: 'Call-up Letter ও Form Commission-1A ডাউনলোড ও প্রিন্ট', note: 'পেমেন্টের পরপরই PDF সেভ ও প্রিন্ট করে স্বাক্ষর করুন; ফরমে SSC/HSC গণিত-পদার্থ-ইংরেজি গ্রেড ও পারিবারিক তথ্য সঠিকভাবে যাচাই করুন।', urgent: true },
+      { id: 'nv_3', force: 'navy', group: 'paper', title: 'SSC ও HSC মূল/প্রভিশনাল সনদ, নম্বরপত্র ও রেজিস্ট্রেশন কার্ড', note: 'মূল কপি + ১ম শ্রেণির গেজেটেড অফিসার দ্বারা সত্যায়িত ফটোকপি ফাইলে রাখুন।' },
+      { id: 'nv_4', force: 'navy', group: 'paper', title: 'নাগরিকত্ব সনদ ও চারিত্রিক সনদ (মূল ও সত্যায়িত কপি)', note: 'ওয়ার্ড কাউন্সিলর/ইউপি চেয়ারম্যানের নাগরিকত্ব সনদ এবং কলেজ অধ্যক্ষ/১ম শ্রেণির কর্মকর্তার চারিত্রিক সনদ।' },
+      { id: 'nv_5', force: 'navy', group: 'paper', title: 'NID / অনলাইন জন্মনিবন্ধন ও ৪–৬ কপি পাসপোর্ট ছবি', note: 'সাদা ব্যাকগ্রাউন্ডের সাম্প্রতিক ল্যাব-প্রিন্ট রঙিন ছবি (সত্যায়িত ও অসত্যায়িত)।' },
+      { id: 'nv_6', force: 'navy', group: 'physical', title: 'প্রাথমিক মেডিকেল প্রস্তুতি (উচ্চতা, ওজন, চোখ ও কানের ময়লা)', note: 'উচ্চতা ন্যূনতম ৫\'৪" (১৬২.৫ সেমি), বয়স-উচ্চতা অনুযায়ী সঠিক ওজন, কালার ভিশন ও দূরদৃষ্টি যাচাই; রিপোর্টিংয়ের ৩–৫ দিন আগে কানের ময়লা নিরাপদে পরিষ্কার করান।' },
+      { id: 'nv_7', force: 'navy', group: 'physical', title: 'ভাইভার ফর্মাল পোশাক ও স্টেশনারি প্রস্তুত রাখা', note: 'সাদা/হালকা ফুল-হাতা শার্ট, গাঢ় ফর্মাল প্যান্ট, কালো বেল্ট, পলিশড জুতা-মোজা (ভেতরে আরামদায়ক শর্টস), ২টি কালো কলম ও সাধারণ ঘড়ি।' },
+      { id: 'nv_8', force: 'navy', group: 'exam', title: 'প্রাথমিক ভাইভা: ইংরেজি Self-Intro ও "Why Bangladesh Navy?"', note: 'মেডিকেল পাস করলেই একই দিনে ভাইভা। ১ মিনিটের আত্মপরিচয়, পরিবারের তথ্য ও মৌলিক মেরিটাইম GK ঝালিয়ে নিন।' },
+      { id: 'nv_9', force: 'navy', group: 'exam', title: 'লিখিত পরীক্ষা প্রস্তুতি (১২ ফেব্রুয়ারি ২০২৭ — IQ, English, GK)', note: 'আগের ব্যাচে IQ ৬০, English ৩০, GK ৩০ ছিল (চূড়ান্ত বণ্টন কল-আপ লেটারে দেখুন)। জানুয়ারির শেষেই লিখিত প্রস্তুতি গুছিয়ে ফেলুন।' },
+
+      // ================= AIR FORCE =================
+      { id: 'af_1', force: 'air', group: 'apply', title: '96 BAFA অনলাইন আবেদন (শেষ: ৬ এপ্রিল ২০২৭)', note: 'joinairforce.baf.mil.bd-এ অনলাইন ফি পরিশোধের পর SMS-এ User ID/Password আসবে (২৪ ঘণ্টায় না এলে helpdesk@baf.mil.bd-এ মেইল করুন)। চাপ এড়াতে মার্চ ২০২৭-এর পরীক্ষার তারিখ বাছাই করুন।', urgent: false },
+      { id: 'af_2', force: 'air', group: 'paper', title: 'প্রবেশপত্র ও পূরণকৃত আবেদন ফরম প্রিন্ট', note: 'পরীক্ষাকেন্দ্র: বাংলাদেশ বিমান বাহিনী তথ্য ও নির্বাচনী কেন্দ্র, পুরাতন বিমানবন্দর, তেজগাঁও (সকাল ৮:০০ টার মধ্যে উপস্থিতি)।' },
+      { id: 'af_3', force: 'air', group: 'paper', title: 'সত্যায়িত ল্যাব-প্রিন্ট পাসপোর্ট ও স্ট্যাম্প সাইজ ছবি', note: 'কলারসহ শার্ট পরিহিত সদ্য তোলা ল্যাব-প্রিন্ট ছবি (মূল ৯৬ বিএএফএ সার্কুলারের নির্ধারিত কপি সংখ্যা মিলিয়ে নিন)।', urgent: true },
+      { id: 'af_4', force: 'air', group: 'paper', title: 'বৈবাহিক অবস্থা ও সনাক্তকারীর মোবাইল নম্বরসহ নাগরিকত্ব/চারিত্রিক সনদ', note: 'কাউন্সিলর/চেয়ারম্যান বা ১ম শ্রেণির কর্মকর্তার সনদে "অবিবাহিত" উল্লেখ এবং সনাক্তকারীর মোবাইল নম্বর সংযুক্ত থাকতে হবে।' },
+      { id: 'af_5', force: 'air', group: 'paper', title: 'সর্বশেষ শিক্ষাপ্রতিষ্ঠান প্রধানের চারিত্রিক সনদ + একাডেমিক সনদ/নম্বরপত্র + NID/জন্মসনদ', note: 'সকল সনদ, প্রশংসাপত্র ও মার্কশিটের সত্যায়িত ফটোকপি ও মূল কপি।' },
+      { id: 'af_6', force: 'air', group: 'physical', title: 'দৃষ্টিশক্তি ও শাখাভিত্তিক ফিটনেস যাচাই + ইলেকট্রনিক্স নিষেধাজ্ঞা', note: 'GD(P) শাখায় ৬/৬ দৃষ্টিশক্তি জরুরি; অন্য শাখার চশমার সীমা মূল সার্কুলারে দেখুন। কেন্দ্রে মোবাইল, ঘড়ি, ক্যালকুলেটর বা ব্যাগ নেওয়া সম্পূর্ণ নিষিদ্ধ।' },
+      { id: 'af_7', force: 'air', group: 'exam', title: 'প্রাথমিক লিখিত: IQ (Verbal & Non-Verbal), English, Physics & Math', note: 'GD/Logistics/ATC/ADWC/Met শাখার জন্য IQ, ইংরেজি, গণিত ও পদার্থবিজ্ঞান; Admin শাখার জন্য IQ, ইংরেজি ও সাধারণ জ্ঞান।' },
+
+      // ================= ARMY =================
+      { id: 'ar_1', force: 'army', group: 'apply', title: 'join.army.mil.bd-এ ৯৯তম BMA Long Course সার্কুলার চেক ও আবেদন', note: '৯৮তম বিএমএ আবেদন শেষ (৭ নভে ২০২৬)। নতুন ৯৯তম বিএমএ লং কোর্সের বিজ্ঞপ্তি এলেই (সৈনিক নয়, অফিসার ক্যাডেট) আবেদন করুন; সর্বশেষ ব্যাচে ফি ছিল ২,০০০৳।' },
+      { id: 'ar_2', force: 'army', group: 'paper', title: 'অনলাইন কল-আপ / অ্যাডমিট কার্ড ও পূরণকৃত আবেদন ফরম', note: 'প্রাথমিক মেডিকেল ও ভাইভার দিন প্রিন্টেড কপি সঙ্গে নিতে হবে।' },
+      { id: 'ar_3', force: 'army', group: 'paper', title: 'SSC ও HSC মূল সনদ, মার্কশিট, নাগরিকত্ব, চারিত্রিক সনদ ও NID/জন্মসনদ', note: 'মূল কপির পাশাপাশি ১ম শ্রেণির গেজেটেড অফিসার দ্বারা সত্যায়িত ফটোকপি সেট।' },
+      { id: 'ar_4', force: 'army', group: 'physical', title: 'প্রাথমিক মেডিকেল: উচ্চতা, ওজন, বুক, ফ্ল্যাট ফুট, নক-নি ও চোখ চেক', note: 'পুরুষ ন্যূনতম উচ্চতা ৫\'৪", বুক স্বাভাবিক ৩০" ও স্ফীত ৩২", ওজন বয়স-উচ্চতা অনুযায়ী সামঞ্জস্যপূর্ণ।' },
+      { id: 'ar_5', force: 'army', group: 'exam', title: 'BMA লিখিত প্রস্তুতি (১০০ নম্বর, ২ ঘণ্টা, ক্যালকুলেটর ছাড়া)', note: 'ইংরেজি ৩০ + গণিত ৩০ + বাংলা ২০ + সাধারণ জ্ঞান ২০। হাতে দ্রুত পাটিগণিত-বীজগণিত ও সংক্ষিপ্ত ফ্রি-হ্যান্ড রাইটিং অনুশীলন করুন।' },
+      { id: 'ar_6', force: 'army', group: 'exam', title: 'প্রাথমিক ভাইভা ও ISSB (ঢাকা সেনানিবাস) প্রস্তুতি', note: 'সেনাবাহিনীর র‍্যাঙ্ক, বীরশ্রেষ্ঠ, মুক্তিযুদ্ধ ও সাম্প্রতিক প্রতিরক্ষা তথ্য মুখস্থ রাখুন; লিখিত উত্তীর্ণ হলে ৪ দিনের ISSB (IQ, PPDT, WAT, TAT, GTO, Viva)।' },
+
+      // ================= MARINE =================
+      { id: 'mr_1', force: 'marine', group: 'apply', title: 'MFA ৪৭তম ব্যাচ (চট্টগ্রাম) আবেদন (শেষ: ৭ জানু ২০২৭)', note: 'DoS (৫ সরকারি মেরিন একাডেমি)-র বর্ধিত শেষ তারিখ ১৭ জানুয়ারি ২০২৭; MFA ৪৭তম ব্যাচের পৃথক সার্কুলারে ৭ জানুয়ারির মধ্যে আবেদন করুন।', urgent: true },
+      { id: 'mr_2', force: 'marine', group: 'paper', title: 'DoS অ্যাডমিট কার্ড, SSC/HSC মূল সনদ ও ফিটনেস/মেডিকেল ফাইল', note: 'doscadet.solutionart.net থেকে লিখিত পরীক্ষার তারিখ ও অ্যাডমিট কার্ড আপডেট চেক করুন।' },
+      { id: 'mr_3', force: 'marine', group: 'exam', title: 'মেরিন লিখিত প্রস্তুতি: পদার্থ, রসায়ন, গণিত, ইংরেজি + ২৫ নম্বর GK', note: 'মেরিটাইম খাল-প্রণালি, আন্তর্জাতিক সংস্থা, বাংলাদেশের বন্দর ও সংবিধানের ২৫ নম্বর GK ভালোভাবে আয়ত্ত করুন।' },
+      { id: 'mr_4', force: 'marine', group: 'exam', title: 'অনুমোদিত ক্যালকুলেটর (fx-100 সিরিজ) সংগ্রহ ও অনুশীলন', note: 'উচ্চতর বা প্রোগ্রামেবল ক্যালকুলেটর অনুমোদিত নয়—পরীক্ষার আগে নন-প্রোগ্রামেবল fx-100 সিরিজ দিয়ে অনুশীলন করুন।', urgent: true },
+      { id: 'mr_5', force: 'marine', group: 'physical', title: 'শারীরিক পরীক্ষা: সাঁতার, রোপ ক্লাইম্বিং ও ৪০০ মিটার দৌড়', note: 'সাঁতার শেখা, দড়ি বেয়ে ওঠার গ্রিপ-স্ট্রেন্থ এবং ৪০০ মিটার দৌড়ের টাইমিং নিয়মিত প্র্যাকটিস করুন।' },
+
+      // ================= COMMON VAULT =================
+      { id: 'vl_1', force: 'vault', group: 'paper', title: 'মাস্টার ডকুমেন্ট ফোল্ডার (ওয়াটারপ্রুফ বাটন ফাইল)', note: 'সব বাহিনীর জন্য ১টি পরিষ্কার ফাইলে SSC/HSC মূল সনদ, মার্কশিট, রেজিস্ট্রেশন কার্ড ও NID/জন্মসনদ সাজিয়ে রাখুন।' },
+      { id: 'vl_2', force: 'vault', group: 'paper', title: 'নাগরিকত্ব সনদ (ওয়ার্ড কাউন্সিলর/চেয়ারম্যান) — অবিবাহিত ও মোবাইল নম্বরসহ', note: 'এভাবে তুললে নৌ, বিমান ও সেনা—তিন বাহিনীতেই কাজে লাগবে।' },
+      { id: 'vl_3', force: 'vault', group: 'paper', title: 'চারিত্রিক সনদ (কলেজ অধ্যক্ষ + ১ম শ্রেণির গেজেটেড অফিসার)', note: 'কমপক্ষে ২টি অরিজিনাল ও ৫টি সত্যায়িত ফটোকপি রাখুন।' },
+      { id: 'vl_4', force: 'vault', group: 'paper', title: 'ল্যাব-প্রিন্ট ছবি: ১৬ কপি পাসপোর্ট + ৬ কপি স্ট্যাম্প (সাদা ব্যাকগ্রাউন্ড, কলার শার্ট)', note: 'একবার স্টুডিও থেকে প্রিন্ট করে ১ম শ্রেণির অফিসার দিয়ে সত্যায়িত করে রাখুন—সব বাহিনীতে চলবে।' },
+      { id: 'vl_5', force: 'vault', group: 'physical', title: 'স্ট্যান্ডার্ড ফর্মাল ভাইভা পোশাক সেট (সাদা শার্ট, কালো প্যান্ট, বেল্ট, ফর্মাল জুতা)', note: 'একই ফর্মাল সেট Navy, Air Force, Army ও Marine—সব ভাইভায় ব্যবহারযোগ্য।' },
+      { id: 'vl_6', force: 'vault', group: 'physical', title: 'দৈনিক ফিটনেস রুটিন: দৌড়, পুশ-আপ, পুল-আপ, সাঁতার ও ওজন নিয়ন্ত্রণ', note: 'সপ্তাহে অন্তত ৪ দিন ২০–৩০ মিনিট কার্ডিও + আপার-বডি স্ট্রেন্থ (ISSB ও মেরিন ফিজিক্যালের ভিত্তি)।' }
+    ];
+
+    const STORE_ITEMS = 'defence_cmd_items_v1';
+    const STORE_DONE = 'defence_cmd_done_v1';
+
+    let items = [];
+    let doneSet = new Set();
+    let activeForce = 'navy';
+    let activeFilter = 'all';
+    let editingId = null;
+    let armedDeleteId = null;
+
+    function loadState() {
+      try {
+        const sItems = JSON.parse(localStorage.getItem(STORE_ITEMS) || 'null');
+        items = Array.isArray(sItems) && sItems.length ? sItems : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        const sDone = JSON.parse(localStorage.getItem(STORE_DONE) || '[]');
+        doneSet = new Set(Array.isArray(sDone) ? sDone : []);
+      } catch (e) {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        doneSet = new Set();
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_ITEMS, JSON.stringify(items));
+        localStorage.setItem(STORE_DONE, JSON.stringify(Array.from(doneSet)));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderSummaryAndTabs() {
+      const totalAll = items.length;
+      const doneAll = items.filter((it) => doneSet.has(it.id)).length;
+      const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+      document.getElementById('overall-progress').textContent = `সামগ্রিক প্রস্তুতি: ${doneAll}/${totalAll} (${pctAll}%) • সব পরিবর্তন ফোনেই অফলাইনে সেভ হয়`;
+
+      const sGrid = document.getElementById('summary-grid');
+      const tWrap = document.getElementById('force-tabs');
+      sGrid.innerHTML = '';
+      tWrap.innerHTML = '';
+
+      Object.values(FORCES).forEach((f) => {
+        const fItems = items.filter((it) => it.force === f.id);
+        const fDone = fItems.filter((it) => doneSet.has(it.id)).length;
+        const pct = fItems.length ? Math.round((fDone / fItems.length) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'stat-card' + (activeForce === f.id ? ' active' : '');
+        card.style.borderColor = activeForce === f.id ? f.color : '';
+        card.innerHTML = `
+          <div class="stat-top">
+            <span>${f.label}</span>
+            <span class="stat-pct" style="color:${f.color}">${pct}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${f.color}"></div></div>
+          <div class="stat-sub">${f.short} • ${fDone}/${fItems.length} সম্পন্ন</div>
+        `;
+        card.addEventListener('click', () => { activeForce = f.id; armedDeleteId = null; renderAll(); });
+        sGrid.appendChild(card);
+
+        const tb = document.createElement('button');
+        tb.className = 'tab-btn' + (activeForce === f.id ? ' active' : '');
+        if (activeForce === f.id) tb.style.background = f.color;
+        tb.textContent = `${f.label} (${fDone}/${fItems.length})`;
+        tb.addEventListener('click', () => { activeForce = f.id; armedDeleteId = null; renderAll(); });
+        tWrap.appendChild(tb);
+      });
+    }
+
+    function renderForceBanner() {
+      const f = FORCES[activeForce];
+      const b = document.getElementById('force-banner');
+      b.style.borderColor = f.color + '55';
+      b.innerHTML = `
+        <div class="fb-head">
+          <div>
+            <h2 class="fb-title" style="color:${f.color}">${escapeHtml(f.title)}</h2>
+            <p class="fb-sub">${escapeHtml(f.sub)}</p>
+          </div>
+          <a class="portal-link" href="${f.portal}" target="_blank" rel="noopener noreferrer">🌐 ${escapeHtml(f.portalLabel)} ↗</a>
+        </div>
+        <div class="fb-chips">${f.chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('')}</div>
+      `;
+    }
+
+    function renderBmiWidget() {
+      const mount = document.getElementById('bmi-mount');
+      if (activeForce !== 'vault') { mount.innerHTML = ''; return; }
+      mount.innerHTML = `
+        <section class="bmi-box">
+          <div style="font-size:13.5px;font-weight:800;color:#f472b6;">⚖️ ডিফেন্স উচ্চতা–ওজন ও BMI কুইক চেকার</div>
+          <div class="bmi-grid">
+            <div class="field"><label>উচ্চতা (ফুট)</label><input id="bmi-ft" type="number" min="4" max="7" value="5" /></div>
+            <div class="field"><label>উচ্চতা (ইঞ্চি)</label><input id="bmi-in" type="number" min="0" max="11" step="0.5" value="6" /></div>
+            <div class="field"><label>ওজন (কেজি)</label><input id="bmi-kg" type="number" min="35" max="130" step="0.5" value="62" /></div>
+          </div>
+          <div id="bmi-out" class="bmi-result"></div>
+        </section>
+      `;
+      function calcBmi() {
+        const ft = parseFloat(document.getElementById('bmi-ft').value) || 0;
+        const inc = parseFloat(document.getElementById('bmi-in').value) || 0;
+        const kg = parseFloat(document.getElementById('bmi-kg').value) || 0;
+        const totalIn = ft * 12 + inc;
+        const cm = totalIn * 2.54;
+        const m = cm / 100;
+        const bmi = m > 0 ? kg / (m * m) : 0;
+        const idealMin = Math.round(18.5 * m * m);
+        const idealMax = Math.round(24.9 * m * m);
+        const heightOk = totalIn >= 64;
+        const out = document.getElementById('bmi-out');
+        let status = bmi < 18.5 ? 'ওজন কিছুটা কম (Underweight)' : (bmi <= 24.9 ? 'আদর্শ সীমায় আছে (Healthy BMI)' : 'ওজন কমানো জরুরি (Overweight)');
+        out.textContent = `উচ্চতা: ${cm.toFixed(1)} সেমি (${totalIn.toFixed(1)}") ${heightOk ? '✓ ৫\'৪" পূরণ' : '⚠ ৫\'৪"-এর কম'} • BMI: ${bmi.toFixed(1)} (${status}) • নিরাপদ ওজন সীমা: ~${idealMin}–${idealMax} কেজি`;
+      }
+      ['bmi-ft', 'bmi-in', 'bmi-kg'].forEach((id) => document.getElementById(id).addEventListener('input', calcBmi));
+      calcBmi();
+    }
+
+    function renderTasks() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const container = document.getElementById('task-container');
+      container.innerHTML = '';
+
+      const filtered = items.filter((it) => {
+        if (it.force !== activeForce) return false;
+        const isDone = doneSet.has(it.id);
+        if (activeFilter === 'pending' && isDone) return false;
+        if (activeFilter === 'done' && !isDone) return false;
+        if (q && !(it.title.toLowerCase().includes(q) || (it.note || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">এই ফিল্টারে কোনো কাজ বা কাগজ নেই। নতুন কিছু যোগ করতে ওপরের <b>＋ নতুন কাজ / কাগজ</b> বাটনে চাপুন।</div>`;
+        return;
+      }
+
+      const groupOrder = ['apply', 'paper', 'physical', 'exam'];
+      groupOrder.forEach((gKey) => {
+        const gItems = filtered.filter((it) => it.group === gKey);
+        if (!gItems.length) return;
+        const gDone = gItems.filter((it) => doneSet.has(it.id)).length;
+
+        const block = document.createElement('section');
+        block.className = 'group-block';
+        block.innerHTML = `<div class="group-title"><span>${GROUP_LABELS[gKey]}</span><span style="color:#94a3b8;font-size:11px;">${gDone}/${gItems.length}</span></div>`;
+
+        const list = document.createElement('div');
+        list.className = 'task-list';
+
+        gItems.forEach((it) => {
+          const isDone = doneSet.has(it.id);
+          const card = document.createElement('div');
+          card.className = 'task-card' + (isDone ? ' done' : '');
+
+          const chk = document.createElement('button');
+          chk.className = 'chk-btn';
+          chk.setAttribute('aria-label', 'সম্পন্ন টগল');
+          chk.textContent = isDone ? '✓' : '';
+          chk.addEventListener('click', () => {
+            if (doneSet.has(it.id)) doneSet.delete(it.id);
+            else doneSet.add(it.id);
+            saveState();
+            renderAll();
+          });
+
+          const main = document.createElement('div');
+          main.className = 'task-main';
+          const tagCls = it.group === 'paper' ? 'paper' : (it.group === 'exam' ? 'exam' : (it.group === 'physical' ? 'physical' : ''));
+          main.innerHTML = `
+            <div class="task-title">${escapeHtml(it.title)}</div>
+            ${it.note ? `<div class="task-note">${escapeHtml(it.note)}</div>` : ''}
+            <div class="task-meta">
+              <span class="tag ${tagCls}">${GROUP_LABELS[it.group].split(' ')[1]}</span>
+              ${it.urgent && !isDone ? '<span class="tag urgent">অগ্রাধিকার</span>' : ''}
+            </div>
+          `;
+
+          const acts = document.createElement('div');
+          acts.className = 'task-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'icon-btn';
+          editBtn.title = 'এডিট';
+          editBtn.textContent = '✎';
+          editBtn.addEventListener('click', () => openModal(it));
+
+          const delBtn = document.createElement('button');
+          const isArmed = armedDeleteId === it.id;
+          delBtn.className = 'icon-btn' + (isArmed ? ' del-armed' : '');
+          delBtn.title = 'মুছুন';
+          delBtn.textContent = isArmed ? 'নিশ্চিত?' : '🗑';
+          delBtn.addEventListener('click', () => {
+            if (armedDeleteId === it.id) {
+              items = items.filter((x) => x.id !== it.id);
+              doneSet.delete(it.id);
+              armedDeleteId = null;
+              saveState();
+              renderAll();
+            } else {
+              armedDeleteId = it.id;
+              renderTasks();
+            }
+          });
+
+          acts.appendChild(editBtn);
+          acts.appendChild(delBtn);
+          card.appendChild(chk);
+          card.appendChild(main);
+          card.appendChild(acts);
+          list.appendChild(card);
+        });
+
+        block.appendChild(list);
+        container.appendChild(block);
+      });
+    }
+
+    function renderAll() {
+      renderSummaryAndTabs();
+      renderForceBanner();
+      renderBmiWidget();
+      renderTasks();
+    }
+
+    // Modal handlers
+    const modal = document.getElementById('item-modal');
+    function openModal(item) {
+      editingId = item ? item.id : null;
+      document.getElementById('modal-title').textContent = item ? 'কাজ / কাগজ এডিট করুন' : 'নতুন কাজ / কাগজ যোগ করুন';
+      document.getElementById('f-force').value = item ? item.force : activeForce;
+      document.getElementById('f-group').value = item ? item.group : 'paper';
+      document.getElementById('f-title').value = item ? item.title : '';
+      document.getElementById('f-note').value = item ? (item.note || '') : '';
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('f-title').focus(), 40);
+    }
+    function closeModal() { modal.classList.remove('open'); editingId = null; }
+
+    document.getElementById('btn-add').addEventListener('click', () => openModal(null));
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-modal-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('btn-modal-save').addEventListener('click', () => {
+      const title = document.getElementById('f-title').value.trim();
+      if (!title) { document.getElementById('f-title').focus(); return; }
+      const force = document.getElementById('f-force').value;
+      const group = document.getElementById('f-group').value;
+      const note = document.getElementById('f-note').value.trim();
+      if (editingId) {
+        const idx = items.findIndex((x) => x.id === editingId);
+        if (idx !== -1) items[idx] = { ...items[idx], force, group, title, note };
+      } else {
+        items.unshift({ id: 'custom_' + Date.now(), force, group, title, note, urgent: false });
+      }
+      activeForce = force;
+      saveState();
+      closeModal();
+      renderAll();
+    });
+
+    let resetArmed = false;
+    const resetBtn = document.getElementById('btn-reset');
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = 'নিশ্চিত রিসেট?';
+        resetBtn.classList.add('btn-danger');
+        setTimeout(() => { resetArmed = false; resetBtn.textContent = '↺ রিসেট'; resetBtn.classList.remove('btn-danger'); }, 3500);
+        return;
+      }
+      resetArmed = false;
+      resetBtn.textContent = '↺ রিসেট';
+      resetBtn.classList.remove('btn-danger');
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      doneSet = new Set();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderTasks);
+    document.querySelectorAll('.pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        activeFilter = p.getAttribute('data-filter');
+        document.querySelectorAll('.pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderTasks();
+      });
+    });
+
+    loadState();
+    renderAll();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
